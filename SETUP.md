@@ -17,7 +17,7 @@ Three situations are covered — pick the one you are in:
 ### 1.1 Requirements
 
 - **Python 3.10+** (developed on 3.14)
-- Access to the team's MySQL database, or a local MySQL 8 instance
+- A reachable MySQL 8 instance, local or shared
 
 ### 1.2 Clone and install
 
@@ -36,7 +36,7 @@ pip install -r requirements.txt
 ### 1.3 Create your `.env`
 
 Copy `.env-example` to `.env` and fill it in. **`.env` is gitignored and never committed**,
-so ask a teammate for the values — they are not in the repo.
+so use your own database credentials and a random signing key.
 
 ```
 DB_HOST=...
@@ -66,7 +66,7 @@ the database.
 | `Unknown database 'ipcr_db'` | The database does not exist — go to Part 2 |
 | `Access denied` | Wrong `DB_USER` / `DB_PASSWORD` |
 | `Can't connect to MySQL server` | Wrong `DB_HOST` / `DB_PORT`, or the server is unreachable |
-| `Unknown column '...'` | The database is behind on migrations — see 2.2 |
+| `Unknown column '...'` | The database schema is older than the app — rebuild it from `db/schema.sql` (see 2.1) |
 
 > **Sharing one database?** Then you are done — the schema and data are already there.
 > Skip Part 2.
@@ -77,63 +77,29 @@ the database.
 
 Only needed when there is no existing database to point at.
 
-### 2.1 Create the schema
-
-Restore a schema dump from a teammate, or from a backup produced by
-**Admin → Backup**, which writes a `.sql` file of the whole database.
+### 2.1 Create the database
 
 ```sql
 CREATE DATABASE ipcr_db CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 ```
 
-> Use `utf8mb4_0900_ai_ci`. Some tables were created with `utf8mb4_general_ci` by earlier
-> migrations, and comparing a column of one collation against the other fails outright with
-> *"Illegal mix of collations"*. `MIGRATION_group7.sql` contains the repair.
+> Use `utf8mb4_0900_ai_ci` on every table. Mixing it with `utf8mb4_general_ci` makes column
+> comparisons fail with *"Illegal mix of collations"*.
 
-### 2.2 Apply the migrations, in order
+### 2.2 Import the schema
 
-Run each file in `old MDS/`. Order matters — later ones assume the earlier schema.
+`db/schema.sql` is the complete, current schema — every table, index, foreign key and stored
+procedure. It is the same file the Docker database image applies on first start, so a fresh
+database is one import away. The project does not ship incremental migration scripts; a
+database from an older development build has to be recreated from this file.
 
-| # | File | What it adds |
-|---|---|---|
-| 1 | `MIGRATION_group3_1.sql` | Research targets get a description and duration |
-| 2 | `MIGRATION_group4.sql` | IPCR categories, weights re-keyed to them |
-| 3 | `MIGRATION_group5.sql` | Departments, teaching load config, extension durations |
-| 4 | `MIGRATION_group7.sql` | `is_admin_function` + backfill, collation repair |
-| 5 | `MIGRATION_group8.sql` | Rating period, institution settings, signatories, remarks |
-| 6 | `MIGRATION_group9.sql` | `target_description`/`target_duration_value`/`target_duration_unit` on `tbl_ret_assignments` |
-| 7 | `MIGRATION_group10.sql` | `tbl_ipcr_approval_notifications` — tracks Tier 1/2 email dispatches for idempotency |
-| 8 | `MIGRATION_group11.sql` | `is_auto_description` tracking (auto-mirrored vs. customized target text) across drafts, allocations, RET tables, committed targets |
-| 9 | `MIGRATION_group12.sql` | Widens `tbl_ipcr_categories.designation_type` to add a `'Master Indicators'` scope for Admin dashboard grouping |
-| 10 | `MIGRATION_group13.sql` | RET Menu lock flag — moves Extension config into `tbl_ret_rules`/`tbl_ret_rule_indicators`, replacing the old one-time-lock table |
-| 11 | `MIGRATION_group14.sql` | Drops four dead, zero-reference, zero-row tables |
-| 12 | `MIGRATION_group15.sql` | Repairs orphaned review-item rows and adds the FKs (draft_id, indicator_id) that prevent recurrence |
-| 13 | `MIGRATION_group16.sql` | Column cleanup; drops `tbl_draft_targets.manager_feedback` (zero references, zero non-empty values) |
-| 14 | `MIGRATION_group17.sql` | Drops `tbl_co_authors` — co-author claiming removed from scope |
-| 15 | `MIGRATION_group18.sql` | Drops `tbl_ret_extension_distribution` and redundant direct `term_id` FKs to `tbl_academic_terms` (term now resolved via indicator) |
-| 16 | `MIGRATION_group19.sql` | Gives `tbl_audit_logs.actor_id` a real FK to `tbl_employee_profiles` |
-| 17 | `MIGRATION_group20.sql` | Gives `tbl_ret_assignments.assigned_by` a real FK |
-| 18 | `MIGRATION_group21.sql` | Composite UNIQUE `uq_academic_terms_year_semester` on `tbl_academic_terms (academic_year, semester)` — ⚠ **listed for completeness, do not run as-is** (see note below) |
-| 19 | `MIGRATION_group22.sql` | `tbl_academic_terms.faculty_config_reviewed` — per-term flag behind the Admin dashboard's recheck-Faculty-Configuration banner |
-| 20 | `MIGRATION_group23.sql` | `tbl_committed_targets.reopen_request` — pending "Request to Add Evidence" reason on a Dean-approved IPCR |
-
-> ⚠ `MIGRATION_group21.sql` is **not applied** on the shared development database, and must not
-> be run blindly. `tbl_academic_terms` still holds duplicate `(academic_year, semester)` groups,
-> so the `UNIQUE` constraint is rejected outright. The file's header names the affected groups;
-> decide which `term_id` to keep, re-point the child rows at it, and only then run the
-> `ALTER TABLE`. Everything else in this table is safe to apply in order.
->
-> `MIGRATION_update_emails.sql` is **not** part of this sequence — it's a one-off data fixup that
-> overwrites specific seeded test accounts' emails with particular addresses, not a schema
-> change. Skip it unless you know it applies to your own seeded accounts.
-
-In **DBeaver**, open the file and use **Execute Script** (`Alt+X`) — not Execute Statement
+In **DBeaver**, open `db/schema.sql` and use **Execute Script** (`Alt+X`) — not Execute Statement
 (`Ctrl+Enter`), which runs only the statement under the cursor.
 
 Or from the command line:
 
 ```bash
-mysql -h HOST -P PORT -u USER -p ipcr_db < "old MDS/MIGRATION_group4.sql"
+mysql -h HOST -P PORT -u USER -p ipcr_db < db/schema.sql
 ```
 
 **Check it worked** — this should return no rows:
@@ -218,7 +184,7 @@ cycle from there.
 
 ## Part 3 — Reset for a clean test run
 
-Run `old MDS/RESET_for_clean_test.sql`. It clears terms, targets, evidence, reviews and
+Run `db/reset_for_clean_test.sql`. It clears terms, targets, evidence, reviews and
 scores, and keeps accounts and configuration.
 
 **Read the notes in that file before editing it.** Two things do not come back on their own:
@@ -242,7 +208,8 @@ rm app/uploads/evidence/*.pdf
 
 Most of the team points at one MySQL server, which has consequences:
 
-- **Migrations run once, for everybody.** If a teammate has applied them, you do not.
+- **The schema is shared.** Rebuilding it from `db/schema.sql` or running the reset script
+  wipes data for everyone — coordinate first.
 - **Configuration is global.** Only one term can be active; if someone opens a new one,
   everyone is on it.
 - **Some actions are one-way.** Extension distribution locks for the term. RET rank rules
@@ -273,4 +240,4 @@ The Head of Office name is not set in Institution Setup → Printed IPCR.
 The term has no Rating Period dates. Set them in Term Configuration.
 
 **`Illegal mix of collations`**
-Run the collation-repair section of `MIGRATION_group7.sql`.
+The database was built from an older dump. Recreate it from `db/schema.sql` (Part 2).

@@ -113,8 +113,7 @@ def add_criteria(conn, cursor, name, slug, review_lane, display_order=None):
     """Create a new criterion. Slug auto-derives from name when blank; kept unique.
 
     Always created as core (is_core=1) — the admin UI no longer exposes a way to create a
-    free-form/non-core type like the existing "Custom" one (see
-    REVISION MDs/category_and_criteria_simplification_plan.md §0.2)."""
+    free-form/non-core type like the existing "Custom" one."""
     name = (name or '').strip()
     if not name:
         return False, "Criterion name is required."
@@ -212,14 +211,14 @@ def set_criteria_active(conn, cursor, category_id, is_active):
 # Regular vs Designated faculty get independently configured weight tables — the same
 # indicator "type" can sit under a differently-weighted bucket for each (e.g. Instruction
 # is weighted under 'Strategic Priorities' at 50% for Regular, but under 'Core Functions'
-# at 25% for Designated) — see old MDS/DYNAMIC_CRITERIA.md for the source IPCR forms.
+# at 25% for Designated) — see the official SPMS IPCR forms for the source weights.
 # Values match tbl_employee_profiles.designation used elsewhere in the codebase.
 DESIGNATION_TYPES = ['Regular Faculty', 'Designated Faculty']
 
 # tbl_ipcr_categories also supports a third scope, 'Master Indicators', used solely to configure
 # how the Admin Dashboard's Master Indicators panel groups target types for display. It carries no
 # weight and must never be used anywhere weights/scoring/teaching-load are resolved — those stay
-# bounded to DESIGNATION_TYPES above. See REVISION MDs/category_and_criteria_simplification_plan.md.
+# bounded to DESIGNATION_TYPES above.
 SCOPE_MASTER_INDICATORS = 'Master Indicators'
 CATEGORY_SCOPES = [SCOPE_MASTER_INDICATORS] + DESIGNATION_TYPES
 

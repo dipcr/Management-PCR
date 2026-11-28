@@ -1,10 +1,15 @@
 """Dashboard rendering regression tests after archive removal; no database connections or writes.
 
-Run with: python -m unittest test_ipcr_history
+Run with: python -m unittest tests.test_ipcr_history
 """
+import sys
 import unittest
 from contextlib import ExitStack
+from pathlib import Path
 from unittest.mock import MagicMock, patch
+
+# Allow direct execution (python tests/test_ipcr_history.py) from the repo root.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 # Application startup normally connects to MySQL. Keep this suite offline.
 with patch('mysql.connector.pooling.MySQLConnectionPool'):

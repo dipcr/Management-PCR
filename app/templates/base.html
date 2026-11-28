@@ -1330,8 +1330,8 @@
         // Dual mode, mirroring ipcr_description.py's format_ipcr_target_description:
         // placeholder mode ({qty}/{duration} tokens present — substitute directly, no
         // guessing) takes priority; legacy mode (prepend/append with conservative cleaning)
-        // is the fallback for indicators authored before placeholders existed. See
-        // REVISION MDs/target_desc.md, "Redesign: Placeholder-based generation".
+        // is the fallback for indicators authored before placeholders existed. This is the
+        // placeholder-based generation design.
         //
         // A token may optionally carry a display-only default, e.g. "{qty:1}" or
         // "{duration:6:months}" (written by the click-to-tag helper in admin_dashboard.html) —
@@ -1412,8 +1412,7 @@
         // Wires one description field to live-mirror its quantity/duration inputs, with an
         // explicit auto/customized flag persisted in a hidden input (autoFlagInput) so the
         // backend can tell "still mirroring" apart from "user typed custom text" on submit —
-        // see Decision 1 in REVISION MDs/target_desc.md for why this can't just be inferred
-        // from whether the field happens to be blank.
+        // it cannot be inferred from whether the field happens to be blank.
         //
         // opts: { indicatorText, qtyInput, durValueInput, durUnitInput, descField,
         //         autoFlagInput, badgeEl, resetBtn }

@@ -22,12 +22,17 @@ configured in .env, using only read-only checks and self-cleaning throwaway
 rows (created and deleted within the same test). Run it deliberately, not as
 part of routine/CI runs, since it needs real DB connectivity:
 
-    python test_faculty_config_and_dean_updates.py                     # everything
-    python -m unittest test_faculty_config_and_dean_updates.TestDesignationConflict  # one class
+    python -m unittest tests.test_faculty_config_and_dean_updates                     # everything
+    python -m unittest tests.test_faculty_config_and_dean_updates.TestDesignationConflict  # one class
 """
 import os
+import sys
 import unittest
+from pathlib import Path
 from unittest.mock import MagicMock, patch
+
+# Allow direct execution (python tests/test_faculty_config_and_dean_updates.py) from the repo root.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app import app
 from app.models.user import (

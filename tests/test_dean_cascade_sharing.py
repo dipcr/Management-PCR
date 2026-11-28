@@ -9,7 +9,7 @@ from flask import Flask, flash, redirect, request
 
 class TestCascadeSharing(unittest.TestCase):
     def setUp(self):
-        source = Path(__file__).parent / 'app/routes/dean.py'
+        source = Path(__file__).resolve().parents[1] / 'app/routes/dean.py'
         tree = ast.parse(source.read_text(encoding='utf-8'))
         handler = next(node for node in tree.body
                        if isinstance(node, ast.FunctionDef) and node.name == 'cascade_quotas')

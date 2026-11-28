@@ -4,6 +4,8 @@ A Flask + SQL based capstone project implementing the Philippines' **Strategic P
 
 D-IPCR digitizes the faculty performance cycle; from target cascading through multi-role review, evidence submission, scoring, and printable IPCR.
 
+**Version:** v1.1.0 — see [RELEASE_NOTES.md](RELEASE_NOTES.md).
+
 ## Contributors
 
 <table>
@@ -48,7 +50,6 @@ D-IPCR digitizes the faculty performance cycle; from target cascading through mu
   - [Method B: Local Development](#method-b-local-development)
 - [Environment Variables](#environment-variables)
 - [Project Structure](#project-structure)
-- [License](#license)
 
 ## What It Does
 
@@ -60,13 +61,13 @@ Admin → Dean → Program Chair / RET Chair → Faculty → Review → Lock →
 
 ### Key Features
 
-- **Cascaded target allocation**- quotas flow down through the institutional hierarchy
-- **Multi-stage review pipeline**- RET Chair (If faculty has Research related targets) → Program Chair → Dean approval with item-level feedback
-- **IPCR locking**- approved drafts commit to final committed targets
-- **Evidence uploads**- per-target PDF evidence with supervisor verification
-- **SPMS scoring**- Q/E/T (Quantity/Efficiency/Timeliness) rolled into weighted categories with Final Weighted Rating + Adjectival Rating
-- **Printable IPCR**- landscape form matching the official SPMS layout
-- **Email notifications**- approval/evidence emails (optional, degrades to console logging when SMTP is unconfigured)
+- **Cascaded target allocation** — quotas flow down through the institutional hierarchy
+- **Multi-stage review pipeline** — RET Chair (if faculty has Research-related targets) → Program Chair → Dean approval with item-level feedback
+- **IPCR locking** — approved drafts commit to final committed targets
+- **Evidence uploads** — per-target PDF evidence with supervisor verification
+- **SPMS scoring** — Q/E/T (Quantity/Efficiency/Timeliness) rolled into weighted categories with Final Weighted Rating + Adjectival Rating
+- **Printable IPCR** — landscape form matching the official SPMS layout
+- **Email notifications** — approval/evidence emails (optional, degrades to console logging when SMTP is unconfigured)
   
 ## Installation
 
@@ -74,7 +75,7 @@ Admin → Dean → Program Chair / RET Chair → Faculty → Review → Lock →
 
 Requires Docker Engine + Docker Compose v2.
 
-**Step 1 necessary directories and files**
+**Step 1: Necessary directories and files**
 
 ```bash
 mkdir dipcr && cd dipcr
@@ -102,7 +103,7 @@ ADMIN_PASSWORD=YourAdminPassword1!   # 8+ chars, upper, lower, digit, special
 
 > Leave `SMTP_HOST` empty to log emails to the console instead of sending.
 
-Customising port for web acces:
+Customising the port for web access:
 
 ```bash
 nano docker-compose.yml
@@ -133,7 +134,7 @@ docker compose pull
 docker compose up -d
 ```
 
-**Resetting everything (wipes all data (such as SQL)):**
+**Resetting everything (wipes all data):**
 
 ```bash
 docker compose down -v # -v flag for deleting every data
@@ -185,7 +186,17 @@ cp .env-example .env
 
 Point `DB_HOST`/`DB_PORT`/`DB_NAME` at your MySQL instance and set `SECRET_KEY`.
 
-**Step 3: Run**
+**Step 3: Import the schema (fresh database only)**
+
+`db/schema.sql` is the complete schema. Skip this if the database already exists.
+
+```bash
+mysql -h HOST -P PORT -u USER -p DB_NAME < db/schema.sql
+```
+
+See [SETUP.md](SETUP.md) Part 2 for the full walkthrough.
+
+**Step 4: Run**
 
 ```bash
 python run.py
@@ -242,23 +253,25 @@ app/
 ├── services/     # email & notification services
 └── templates/    # Jinja2 templates
 db/
-├── Dockerfile    # MySQL image with baked-in schema
-└── schema.sql    # full schema + stored procedures
+├── Dockerfile                 # MySQL image with baked-in schema
+├── schema.sql                 # full schema + stored procedures
+└── reset_for_clean_test.sql   # clears transactional data for test runs
+tests/                         # offline unittest regression suites
 ```
 
 Key documentation:
 - **`SETUP.md`** — full setup, schema, and configuration guide
+- **`SYSTEM_WORKFLOW_DOCUMENTATION.md`** — architecture and end-to-end workflow specification
+- **`RELEASE_NOTES.md`** — version history and release status
 - **`TEST_SCRIPT.md`** — manual QA checklist for all six roles
+- **`TEST_CASES_PER_USER.md`** — per-role test case specification
 
----
+Automated regression tests in `tests/` run offline with mocked database access:
 
-## License
-This project is licensed under the **GNU General Public License v3.0 (GPL-3.0)**.
+```bash
+python -m unittest discover -s tests -t .
+```
 
-It is **not** intended for commercialization. The copyleft license guarantees that any
-derivative or modified version must also remain open source under GPL-3.0, no one may
-close-source this project or wall it off for proprietary use.
-
-See the [LICENSE](LICENSE) file for the full text.
+Live-database checks are opt-in via `RUN_LIVE_DB_TESTS=1`.
 
 
