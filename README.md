@@ -4,8 +4,6 @@ A Flask + SQL based capstone project implementing the Philippines' **Strategic P
 
 D-IPCR digitizes the faculty performance cycle; from target cascading through multi-role review, evidence submission, scoring, and printable IPCR.
 
-**Version:** v1.1.0 — see [RELEASE_NOTES.md](RELEASE_NOTES.md).
-
 ## Contributors
 
 <table>
