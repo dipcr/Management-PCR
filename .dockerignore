@@ -9,9 +9,12 @@ __pycache__/
 README.md
 TODO.md
 *.deb
-old MDS/
 SETUP.md
 TEST_SCRIPT.md
+TEST_CASES_PER_USER.md
+SYSTEM_WORKFLOW_DOCUMENTATION.md
+RELEASE_NOTES.md
+tests/
 NOTES
 *.xlsx
 *.png

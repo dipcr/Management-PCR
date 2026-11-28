@@ -11,8 +11,8 @@ convention) where the quantity typically sits mid-sentence, right after an intro
 ("Submit *51*...", "Prepare *1* tracer studies...") — never at the start of the string. The
 same indicator is also reused at multiple cascade levels with a *different* quantity each time
 (a Dean-level total distributed down to a department, then to one faculty member), so the
-number has to be *replaced* at a known position, not guessed at and prepended. See
-REVISION MDs/target_desc.md, "Redesign: Placeholder-based generation".
+number has to be *replaced* at a known position, not guessed at and prepended. This is the
+placeholder-based generation design.
 
 A token may optionally carry the value it replaced, e.g. `{qty:1}` or `{duration:6:months}` —
 this is purely cosmetic. It lets `render_indicator_preview()` show a normal-looking, readable

@@ -823,7 +823,7 @@ def get_designated_faculty_draft_preview(cursor, term_id, emp_id):
     author).
 
     A Program Chair, RET Chair, or Dean's own IPCR is fully Dean-formulated (`is_dean_formulated`
-    True) — see CLAUDE.md's designation/system_role note. A Plain Designated Faculty's is not:
+    True). A Plain Designated Faculty's is not:
     they still author custom targets themselves and submit for review (Decision 4), so this is
     only ever a preview/College-Wide-assignment screen for them, same as before.
     """
@@ -988,8 +988,8 @@ def save_and_issue_designated_draft_ipcr(conn, cursor, term_id, emp_id, assignme
     reopen/pre-fill and the quota-remaining counter working identically for every designated
     faculty type.
 
-    For a Program Chair, RET Chair, or Dean — whose entire IPCR is Dean-formulated, see
-    CLAUDE.md's designation/system_role note — additionally assembles their full draft
+    For a Program Chair, RET Chair, or Dean — whose entire IPCR is Dean-formulated —
+    additionally assembles their full draft
     (Teaching Load + Departmental/RET Oversight + these College-Wide picks) straight into
     tbl_draft_targets via submit_designated_ipcr, then auto-approves it through the same
     tbl_ipcr_dean_review machinery a manual per-item review uses (get_or_create_dean_review +

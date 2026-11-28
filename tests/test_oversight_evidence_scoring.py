@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 class TestOversightEvidenceScoring(unittest.TestCase):
     def aggregate(self, role, linked, own, files, assignment_db=None, oversight=None):
-        source = Path(__file__).parent / 'app/models/designated.py'
+        source = Path(__file__).resolve().parents[1] / 'app/models/designated.py'
         tree = ast.parse(source.read_text(encoding='utf-8'))
         function = next(n for n in tree.body if isinstance(n, ast.FunctionDef)
                         and n.name == 'get_oversight_evidence')

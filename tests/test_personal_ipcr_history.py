@@ -1,12 +1,17 @@
 """Offline history query, dashboard and ownership regressions.
 
-Run: python -m unittest test_personal_ipcr_history
+Run: python -m unittest tests.test_personal_ipcr_history
 """
 import sqlite3
+import sys
 import unittest
 from contextlib import ExitStack
 from datetime import date
+from pathlib import Path
 from unittest.mock import MagicMock, patch
+
+# Allow direct execution (python tests/test_personal_ipcr_history.py) from the repo root.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 with patch('mysql.connector.pooling.MySQLConnectionPool'):
     from app import app

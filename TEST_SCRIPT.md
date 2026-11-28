@@ -28,11 +28,9 @@ permission checks in Phase M, and ideally a **second Program Chair** in another 
 > rates it. A Program Chair has both: role `PROGRAM_CHAIR` *and* designation `Program Chair`.
 > If a chair's designation is wrong, their My IPCR silently will not appear.
 
-> **Migrations required:** all of `old MDS/MIGRATION_group*.sql` in numeric order — see SETUP.md
-> §2.2 for the full table. Later phases below depend on more than the four groups this note used
-> to list (e.g. Phase D3's Extension distribution assumes the `group13`/`group18` RET-rules
-> refactor, not the older `tbl_ret_extension_distribution` table); keeping one authoritative list
-> in SETUP.md avoids the two docs drifting against each other again.
+> **Fresh schema required:** this script assumes a database built from `db/schema.sql` — see
+> SETUP.md Part 2. The phases below depend on the current schema (for example, the RET-rules
+> refactor, where `tbl_ret_extension_distribution` no longer exists).
 
 ---
 
@@ -900,15 +898,15 @@ bug was first seen.
 7. **A weighted category with no targets contributes nothing**, deflating the final rating
    rather than renormalising. The case that surfaced this was a categorisation bug, since
    fixed; no gate was built.
-8. **Eight tables carry a different collation** from the original schema. Harmless today;
-   the repair is in `MIGRATION_group7.sql`.
+8. **Eight tables carried a different collation** in older dumps. Harmless today, and a
+   database created from `db/schema.sql` does not have the problem.
 9. **Export DPCR was removed** (adviser's call). Print IPCR is the only document output.
 10. **Four unscoped deletes** in the submit paths remove draft targets from *earlier* terms.
     No current-term behaviour is affected and committed targets are untouched, but
     historical drafts are lost on resubmit.
 11. **Co-author claiming was removed entirely** (group's call, out of scope). The table,
     the four routes, the six model functions and the `is_co_authored` UI in all four
-    dashboards are gone; `MIGRATION_group17.sql` drops `tbl_co_authors`.
+    dashboards are gone, and `tbl_co_authors` is no longer in the schema.
 12. **108 evidence PDFs are tracked in git.** They are runtime uploads and will keep
     accumulating; `app/uploads/evidence/` should be gitignored and untracked.
 13. **In legacy mode (no `{qty}`/`{duration}` placeholders), auto-generated descriptions omit
@@ -957,7 +955,7 @@ bug was first seen.
 ## Appendix — Starting from a clean database
 
 To run the whole script against empty data, use
-[`old MDS/RESET_for_clean_test.sql`](old%20MDS/RESET_for_clean_test.sql). It clears every
+[`db/reset_for_clean_test.sql`](db/reset_for_clean_test.sql). It clears every
 term, target, evidence file, review and score, and keeps what the system cannot rebuild.
 
 **Three things must survive a truncate:**

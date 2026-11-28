@@ -1,6 +1,12 @@
 import os
+import sys
 import unittest
+from pathlib import Path
 from unittest.mock import MagicMock, patch
+
+# Allow direct execution (python tests/test_notifications.py) from the repo root.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from app import app
 from app.services.mail_service import _send_email_sync, send_async_email, get_mail_config
 from app.services.notification_service import (

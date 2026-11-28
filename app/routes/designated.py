@@ -57,9 +57,9 @@ def designated_dashboard(conn, cursor):
     assigned_program = emp_result[0]['assigned_program'] if emp_result else ''
 
     # A Program Chair, RET Chair, or Dean's own IPCR is fully Dean-formulated (see
-    # save_and_issue_designated_draft_ipcr in app/models/dean.py and CLAUDE.md's
-    # designation/system_role note) -- issued and auto-approved by the Dean rather than
-    # self-submitted. A Plain Designated Faculty still authors and submits their own (Decision 4).
+    # save_and_issue_designated_draft_ipcr in app/models/dean.py) -- issued and auto-approved
+    # by the Dean rather than self-submitted. A Plain Designated Faculty still authors and
+    # submits their own (Decision 4).
     is_dean_formulated = (designation or '').strip() in ('Program Chair', 'RET Chair', 'Dean')
 
     terms = get_all_terms(cursor)
